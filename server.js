@@ -6,6 +6,7 @@ import knex from "knex";
 import crypto from "crypto";
 
 import { createGame, getGame, addHistory, generateAIAnswer, checkGuess, getAllActiveCategories } from "./games.js";
+import { error } from "console";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -47,20 +48,15 @@ app.post("/api/start", async (req, res) => {
 });
 
 app.post("/api/ask", async (req, res) => {
-    const { question, sessionId, categoryId } = req.body;
+    const { question, sessionId } = req.body;
 
     if (!question) return res.status(400).json({ error: "Question is required" });
     if (!sessionId) return res.status(400).json({ error: "Session ID required" });
-    if (!categoryId) return res.status(400).json({ error: "Category required" });
 
     let game = getGame(sessionId);
 
     if (!game) {
-        try {
-            game = await createGame(sessionId, categoryId);
-        } catch (err) {
-            return res.status(400).json({ error: err.message });
-        }
+        return res.status(400).json({ error: "Game session not found" });
     }
 
     const targetWord = game.word.toLowerCase();
